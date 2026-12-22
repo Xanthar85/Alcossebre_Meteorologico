@@ -2,8 +2,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { gunzipSync } from 'node:zlib';
 import * as cheerio from 'cheerio';
-import * as tar from 'tar-stream';
-import { Readable } from 'node:stream';
 
 const URL_AEMET = 'https://opendata.aemet.es/opendata/api/avisos_cap/ultimoelaborado/area/77';
 
@@ -18,56 +16,21 @@ function normalizarTexto(texto: string): string {
 function esZonaAlcossebre(areaDesc: string): boolean {
   const norm = normalizarTexto(areaDesc);
   if (!norm) return false;
-  if (norm.includes('litoral norte') || norm.includes('litoral sur') || norm.includes('castellon') || norm.includes('castello')) {
+  if (norm.includes('alcala') || norm.includes('alcossebre') || norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) {
     return true;
   }
-  if (norm.includes('alcala') || norm.includes('alcossebre') || norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) {
+  if (norm.includes('litoral norte') || norm.includes('litoral sur') || norm.includes('castellon') || norm.includes('castello')) {
     return true;
   }
   return false;
 }
 
-async function parseTarEntries(buffer: Buffer): Promise<string[]> {
-  return new Promise((resolve) => {
-    const xmlContents: string[] = [];
-    const extract = tar.extract();
-
-    extract.on('entry', (header: any, stream: any, next: any) => {
-      let chunks = Buffer.from([]);
-      stream.on('data', (chunk: Buffer) => {
-        chunks = Buffer.concat([chunks, chunk]);
-      });
-      stream.on('end', () => {
-        if (header.name.endsWith('.xml')) {
-          xmlContents.push(chunks.toString('utf8'));
-        }
-        next();
-      });
-      stream.on('error', () => {
-        next();
-      });
-    });
-
-    extract.on('finish', () => {
-      resolve(xmlContents);
-    });
-
-    extract.on('error', () => {
-      resolve(xmlContents);
-    });
-
-    Readable.from(buffer).pipe(extract);
-  });
-}
-
-async function hayAvisosActivosAlcossebre(buffer: Buffer, ahoraMs: number): Promise<boolean> {
-  const xmlContents = await parseTarEntries(buffer);
-  if (xmlContents.length === 0) return false;
+function hayAvisosActivosAlcossebre(payload: string, ahoraMs: number): boolean {
+  const alertasXml = payload.match(/<alert\b[\s\S]*?<\/alert>/gi) ?? [];
+  if (alertasXml.length === 0) return false;
 
   const idsCancelados = new Set<string>();
-  const alertas: { $: any; identifier: string; status: string; msgType: string; xml: string }[] = [];
-
-  for (const xml of xmlContents) {
+  const alertas = alertasXml.map((xml) => {
     const $ = cheerio.load(xml, { xmlMode: true });
     const identifier = $('alert > identifier').first().text().trim();
     const status = normalizarTexto($('alert > status').first().text());
@@ -81,8 +44,8 @@ async function hayAvisosActivosAlcossebre(buffer: Buffer, ahoraMs: number): Prom
       }
     }
 
-    alertas.push({ $, identifier, status, msgType, xml });
-  }
+    return { $, identifier, status, msgType };
+  });
 
   for (const { $, identifier, status, msgType } of alertas) {
     if (status && status !== 'actual') continue;
@@ -201,14 +164,15 @@ export default async function handler(
       } else if (!datosRes.ok) {
         throw new Error(`AEMET datos respondió HTTP ${datosRes.status} ${datosRes.statusText}`);
       } else {
-        const arrayBuf = await datosRes.arrayBuffer();
+        const arrayBuf = await datosRes.arrayBuf();
         const rawBytes = new Uint8Array(arrayBuf);
         const contentBuf =
           rawBytes.length >= 2 && rawBytes[0] === 0x1f && rawBytes[1] === 0x8b
             ? gunzipSync(arrayBuf)
             : Buffer.from(arrayBuf);
+        const payload = contentBuf.toString('utf8').replace(/\0/g, '').trim();
 
-        const hayAvisos = await hayAvisosActivosAlcossebre(contentBuf, ahora);
+        const hayAvisos = Boolean(payload) && hayAvisosActivosAlcossebre(payload, ahora);
 
         if (!hayAvisos) {
           resultado = {
