@@ -164,11 +164,11 @@ export default async function handler(
       } else if (!datosRes.ok) {
         throw new Error(`AEMET datos respondió HTTP ${datosRes.status} ${datosRes.statusText}`);
       } else {
-        const arrayBuf = await datosRes.arrayBuf();
+        const arrayBuf = await datosRes.arrayBuffer();
         const rawBytes = new Uint8Array(arrayBuf);
         const contentBuf =
           rawBytes.length >= 2 && rawBytes[0] === 0x1f && rawBytes[1] === 0x8b
-            ? gunzipSync(arrayBuf)
+            ? gunzipSync(rawBytes)
             : Buffer.from(arrayBuf);
         const payload = contentBuf.toString('utf8').replace(/\0/g, '').trim();
 
