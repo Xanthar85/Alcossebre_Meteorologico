@@ -13,7 +13,7 @@ function normalizarTexto(texto: string): string {
     .trim();
 }
 
-function esZonaAlcossebre(areaDesc: string): boolean {
+function esZonaCastellonLitoralNorte(areaDesc: string): boolean {
   const norm = normalizarTexto(areaDesc);
   if (!norm) return false;
   if (norm.includes('benicarlo') || norm.includes('alcala') || norm.includes('alcossebre') || norm.includes('peniscola') || norm.includes('vinaros')) return true;
@@ -25,7 +25,7 @@ function esZonaAlcossebre(areaDesc: string): boolean {
   return false;
 }
 
-function hayAvisosActivosAlcossebre(payload: string, ahoraMs: number): boolean {
+function hayAvisosActivosCastellon(payload: string, ahoraMs: number): boolean {
   const alertasXml = payload.match(/<alert\b[\s\S]*?<\/alert>/gi) ?? [];
   if (alertasXml.length === 0) return false;
 
@@ -75,7 +75,7 @@ function hayAvisosActivosAlcossebre(payload: string, ahoraMs: number): boolean {
 
       let afectaZona = false;
       info.find('area > areaDesc').each((__, areaEl) => {
-        if (esZonaAlcossebre($(areaEl).text())) {
+        if (esZonaCastellonLitoralNorte($(areaEl).text())) {
           afectaZona = true;
         }
       });
@@ -172,7 +172,7 @@ export default async function handler(
             : Buffer.from(arrayBuf);
         const payload = contentBuf.toString('utf8').replace(/\0/g, '').trim();
 
-        const hayAvisos = Boolean(payload) && hayAvisosActivosAlcossebre(payload, ahora);
+        const hayAvisos = Boolean(payload) && hayAvisosActivosCastellon(payload, ahora);
 
         if (!hayAvisos) {
           resultado = {
