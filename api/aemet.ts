@@ -13,19 +13,16 @@ function normalizarTexto(texto: string): string {
     .trim();
 }
 
-function esZonaCastellonLitoralNorte(areaDesc: string): boolean {
+function esZonaPeníscola(areaDesc: string): boolean {
   const norm = normalizarTexto(areaDesc);
   if (!norm) return false;
-  if (norm.includes('benicarlo') || norm.includes('alcala') || norm.includes('alcossebre') || norm.includes('peniscola') || norm.includes('vinaros')) return true;
-  if (norm.includes('litoral norte de castellon') || norm.includes('litoral nord de castello')) return true;
-  if (norm.includes('aguas costeras de castellon') || norm.includes('aigues costaneres de castello')) return true;
-  if (norm.includes('castellon') || norm.includes('castello')) {
-    return !norm.includes('interior') && !norm.includes('litoral sur') && !norm.includes('litoral sud');
-  }
+  if (norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) return true;
+  if (norm.includes('litoral norte') || norm.includes('litoral nord') || norm.includes('interior de castellon') || norm.includes('interior de castello')) return true;
+  if (norm.includes('castellon') || norm.includes('castello')) return true;
   return false;
 }
 
-function hayAvisosActivosCastellon(payload: string, ahoraMs: number): boolean {
+function hayAvisosActivosPeníscola(payload: string, ahoraMs: number): boolean {
   const alertasXml = payload.match(/<alert\b[\s\S]*?<\/alert>/gi) ?? [];
   if (alertasXml.length === 0) return false;
 
@@ -75,7 +72,7 @@ function hayAvisosActivosCastellon(payload: string, ahoraMs: number): boolean {
 
       let afectaZona = false;
       info.find('area > areaDesc').each((__, areaEl) => {
-        if (esZonaCastellonLitoralNorte($(areaEl).text())) {
+        if (esZonaPeníscola($(areaEl).text())) {
           afectaZona = true;
         }
       });
@@ -168,11 +165,11 @@ export default async function handler(
         const rawBytes = new Uint8Array(arrayBuf);
         const contentBuf =
           rawBytes.length >= 2 && rawBytes[0] === 0x1f && rawBytes[1] === 0x8b
-            ? gunzipSync(rawBytes)
+            ? gunzipSync(arrayBuf)
             : Buffer.from(arrayBuf);
         const payload = contentBuf.toString('utf8').replace(/\0/g, '').trim();
 
-        const hayAvisos = Boolean(payload) && hayAvisosActivosCastellon(payload, ahora);
+        const hayAvisos = Boolean(payload) && hayAvisosActivosPeníscola(payload, ahora);
 
         if (!hayAvisos) {
           resultado = {
