@@ -2,6 +2,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { gunzipSync } from 'node:zlib';
 import * as cheerio from 'cheerio';
+import * as tar from 'tar-stream';
+import { Readable } from 'node:stream';
 
 const URL_AEMET = 'https://opendata.aemet.es/opendata/api/avisos_cap/ultimoelaborado/area/77';
 
@@ -13,21 +15,60 @@ function normalizarTexto(texto: string): string {
     .trim();
 }
 
-function esZonaPeníscola(areaDesc: string): boolean {
+function esZonaAlcossebre(areaDesc: string): boolean {
   const norm = normalizarTexto(areaDesc);
   if (!norm) return false;
-  if (norm.includes('alcala') || norm.includes('alcossebre') || norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) return true;
-  if (norm.includes('litoral norte') || norm.includes('litoral nord') || norm.includes('interior de castellon') || norm.includes('interior de castello')) return true;
-  if (norm.includes('castellon') || norm.includes('castello')) return true;
+  // AEMET returns areas like "Litoral norte de Castellón", "Interior norte de Castellón", etc.
+  if (norm.includes('litoral norte') || norm.includes('litoral sur') || norm.includes('castellon') || norm.includes('castello')) {
+    return true;
+  }
+  if (norm.includes('alcala') || norm.includes('alcossebre') || norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) {
+    return true;
+  }
   return false;
 }
 
-function hayAvisosActivosPeníscola(payload: string, ahoraMs: number): boolean {
-  const alertasXml = payload.match(/<alert\b[\s\S]*?<\/alert>/gi) ?? [];
-  if (alertasXml.length === 0) return false;
+async function parseTarEntries(buffer: Buffer): Promise<string[]> {
+  return new Promise((resolve) => {
+    const xmlContents: string[] = [];
+    const extract = tar.extract();
+
+    extract.on('entry', (header, stream, next) => {
+      let chunks = Buffer.from([]);
+      stream.on('data', (chunk) => {
+        chunks = Buffer.concat([chunks, chunk]);
+      });
+      stream.on('end', () => {
+        if (header.name.endsWith('.xml')) {
+          xmlContents.push(chunks.toString('utf8'));
+        }
+        next();
+      });
+      stream.on('error', () => {
+        next();
+      });
+    });
+
+    extract.on('finish', () => {
+      resolve(xmlContents);
+    });
+
+    extract.on('error', () => {
+      resolve(xmlContents);
+    });
+
+    Readable.from(buffer).pipe(extract);
+  });
+}
+
+async function hayAvisosActivosAlcossebre(buffer: Buffer, ahoraMs: number): Promise<boolean> {
+  const xmlContents = await parseTarEntries(buffer);
+  if (xmlContents.length === 0) return false;
 
   const idsCancelados = new Set<string>();
-  const alertas = alertasXml.map((xml) => {
+  const alertas: { $: any; identifier: string; status: string; msgType: string; xml: string }[] = [];
+
+  for (const xml of xmlContents) {
     const $ = cheerio.load(xml, { xmlMode: true });
     const identifier = $('alert > identifier').first().text().trim();
     const status = normalizarTexto($('alert > status').first().text());
@@ -41,8 +82,8 @@ function hayAvisosActivosPeníscola(payload: string, ahoraMs: number): boolean {
       }
     }
 
-    return { $, identifier, status, msgType };
-  });
+    alertas.push({ $, identifier, status, msgType, xml });
+  }
 
   for (const { $, identifier, status, msgType } of alertas) {
     if (status && status !== 'actual') continue;
@@ -72,7 +113,7 @@ function hayAvisosActivosPeníscola(payload: string, ahoraMs: number): boolean {
 
       let afectaZona = false;
       info.find('area > areaDesc').each((__, areaEl) => {
-        if (esZonaPeníscola($(areaEl).text())) {
+        if (esZonaAlcossebre($(areaEl).text())) {
           afectaZona = true;
         }
       });
@@ -97,7 +138,7 @@ let cache: { datos: EstadoAvisos; expira: number } | null = null;
 const TTL_MS = 5 * 60 * 1000;
 
 export default async function handler(
-  request: VercelRequest,
+  _req: VercelRequest,
   response: VercelResponse,
 ) {
   try {
@@ -167,9 +208,8 @@ export default async function handler(
           rawBytes.length >= 2 && rawBytes[0] === 0x1f && rawBytes[1] === 0x8b
             ? gunzipSync(arrayBuf)
             : Buffer.from(arrayBuf);
-        const payload = contentBuf.toString('utf8').replace(/\0/g, '').trim();
 
-        const hayAvisos = Boolean(payload) && hayAvisosActivosPeníscola(payload, ahora);
+        const hayAvisos = await hayAvisosActivosAlcossebre(contentBuf, ahora);
 
         if (!hayAvisos) {
           resultado = {
