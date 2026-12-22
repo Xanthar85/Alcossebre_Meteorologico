@@ -18,7 +18,6 @@ function normalizarTexto(texto: string): string {
 function esZonaAlcossebre(areaDesc: string): boolean {
   const norm = normalizarTexto(areaDesc);
   if (!norm) return false;
-  // AEMET returns areas like "Litoral norte de Castellón", "Interior norte de Castellón", etc.
   if (norm.includes('litoral norte') || norm.includes('litoral sur') || norm.includes('castellon') || norm.includes('castello')) {
     return true;
   }
@@ -33,9 +32,9 @@ async function parseTarEntries(buffer: Buffer): Promise<string[]> {
     const xmlContents: string[] = [];
     const extract = tar.extract();
 
-    extract.on('entry', (header, stream, next) => {
+    extract.on('entry', (header: any, stream: any, next: any) => {
       let chunks = Buffer.from([]);
-      stream.on('data', (chunk) => {
+      stream.on('data', (chunk: Buffer) => {
         chunks = Buffer.concat([chunks, chunk]);
       });
       stream.on('end', () => {
@@ -91,7 +90,7 @@ async function hayAvisosActivosAlcossebre(buffer: Buffer, ahoraMs: number): Prom
     if (identifier && idsCancelados.has(identifier)) continue;
 
     let tieneInfoActiva = false;
-    $('alert > info').each((_, infoEl) => {
+    $('alert > info').each((_: number, infoEl: any) => {
       const info = $(infoEl);
       const responseType = normalizarTexto(info.find('responseType').first().text());
       if (responseType === 'allclear') return;
@@ -102,7 +101,7 @@ async function hayAvisosActivosAlcossebre(buffer: Buffer, ahoraMs: number): Prom
       if (Number.isNaN(expiresMs) || expiresMs <= ahoraMs) return;
 
       let nivelVerde = false;
-      info.find('parameter').each((__, paramEl) => {
+      info.find('parameter').each((__: number, paramEl: any) => {
         const nombre = normalizarTexto($(paramEl).find('valueName').text());
         const valor = normalizarTexto($(paramEl).find('value').text());
         if (nombre.includes('nivel') && (valor === 'verde' || valor === 'green' || valor.includes('sin riesgo'))) {
@@ -112,7 +111,7 @@ async function hayAvisosActivosAlcossebre(buffer: Buffer, ahoraMs: number): Prom
       if (nivelVerde) return;
 
       let afectaZona = false;
-      info.find('area > areaDesc').each((__, areaEl) => {
+      info.find('area > areaDesc').each((__: number, areaEl: any) => {
         if (esZonaAlcossebre($(areaEl).text())) {
           afectaZona = true;
         }
