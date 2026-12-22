@@ -87,11 +87,14 @@ export default function Inicio() {
 
     fetch('/api/aemet')
       .then((res) => {
-        if (!res.ok) throw new Error('Error al cargar avisos de AEMET')
+        if (!res.ok) throw new Error(`Error al cargar avisos de AEMET (${res.status})`)
         return res.json()
       })
       .then((data: EstadoAvisos) => setAvisos(data))
-      .catch(() => setAvisos({ tipo: 'ERROR', actualizado: new Date().toISOString(), detalle: 'No se pudo consultar AEMET.' }))
+      .catch((err) => {
+        console.error('AEMET error:', err)
+        setAvisos({ tipo: 'ERROR', actualizado: new Date().toISOString(), detalle: `AEMET: ${err.message}` })
+      })
 
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=40.2428&longitude=0.2722&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,uv_index&timezone=Europe%2FMadrid&forecast_days=3'
 
