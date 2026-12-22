@@ -1,5 +1,6 @@
 // api/aemet.ts
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+
 import { gunzipSync } from 'node:zlib';
 import * as cheerio from 'cheerio';
 
@@ -19,8 +20,8 @@ function esZonaAlcossebre(areaDesc: string): boolean {
   if (norm.includes('alcala') || norm.includes('alcossebre') || norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) {
     return true;
   }
-  if (norm.includes('litoral norte') || norm.includes('litoral sur') || norm.includes('castellon') || norm.includes('castello')) {
-    return true;
+  if (norm.includes('litoral norte') || norm.includes('litoral nord') || norm.includes('castellon') || norm.includes('castello')) {
+    return !norm.includes('interior') && !norm.includes('litoral sur') && !norm.includes('litoral sud');
   }
   return false;
 }
@@ -53,7 +54,7 @@ function hayAvisosActivosAlcossebre(payload: string, ahoraMs: number): boolean {
     if (identifier && idsCancelados.has(identifier)) continue;
 
     let tieneInfoActiva = false;
-    $('alert > info').each((_: number, infoEl: any) => {
+    $('alert > info').each((_, infoEl) => {
       const info = $(infoEl);
       const responseType = normalizarTexto(info.find('responseType').first().text());
       if (responseType === 'allclear') return;
@@ -64,7 +65,7 @@ function hayAvisosActivosAlcossebre(payload: string, ahoraMs: number): boolean {
       if (Number.isNaN(expiresMs) || expiresMs <= ahoraMs) return;
 
       let nivelVerde = false;
-      info.find('parameter').each((__: number, paramEl: any) => {
+      info.find('parameter').each((__, paramEl) => {
         const nombre = normalizarTexto($(paramEl).find('valueName').text());
         const valor = normalizarTexto($(paramEl).find('value').text());
         if (nombre.includes('nivel') && (valor === 'verde' || valor === 'green' || valor.includes('sin riesgo'))) {
@@ -74,7 +75,7 @@ function hayAvisosActivosAlcossebre(payload: string, ahoraMs: number): boolean {
       if (nivelVerde) return;
 
       let afectaZona = false;
-      info.find('area > areaDesc').each((__: number, areaEl: any) => {
+      info.find('area > areaDesc').each((__, areaEl) => {
         if (esZonaAlcossebre($(areaEl).text())) {
           afectaZona = true;
         }
@@ -100,7 +101,7 @@ let cache: { datos: EstadoAvisos; expira: number } | null = null;
 const TTL_MS = 5 * 60 * 1000;
 
 export default async function handler(
-  _req: VercelRequest,
+  request: VercelRequest,
   response: VercelResponse,
 ) {
   try {
@@ -168,7 +169,7 @@ export default async function handler(
         const rawBytes = new Uint8Array(arrayBuf);
         const contentBuf =
           rawBytes.length >= 2 && rawBytes[0] === 0x1f && rawBytes[1] === 0x8b
-            ? gunzipSync(rawBytes)
+            ? gunzipSync(arrayBuf)
             : Buffer.from(arrayBuf);
         const payload = contentBuf.toString('utf8').replace(/\0/g, '').trim();
 
@@ -207,3 +208,4 @@ export default async function handler(
     response.status(200).json(fallback);
   }
 }
+// api/aemet.ts
