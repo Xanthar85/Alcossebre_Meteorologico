@@ -16,7 +16,7 @@ function normalizarTexto(texto: string): string {
 function esZonaPeníscola(areaDesc: string): boolean {
   const norm = normalizarTexto(areaDesc);
   if (!norm) return false;
-  if (norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) return true;
+  if (norm.includes('alcala') || norm.includes('alcossebre') || norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) return true;
   if (norm.includes('litoral norte') || norm.includes('litoral nord') || norm.includes('interior de castellon') || norm.includes('interior de castello')) return true;
   if (norm.includes('castellon') || norm.includes('castello')) return true;
   return false;

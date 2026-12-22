@@ -93,7 +93,7 @@ export default function Inicio() {
       .then((data: EstadoAvisos) => setAvisos(data))
       .catch(() => setAvisos({ tipo: 'ERROR', actualizado: new Date().toISOString(), detalle: 'No se pudo consultar AEMET.' }))
 
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=40.3574&longitude=0.40692&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,uv_index&timezone=Europe%2FMadrid&forecast_days=3'
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=40.2428&longitude=0.2722&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,uv_index&timezone=Europe%2FMadrid&forecast_days=3'
 
     const tiempoPromise = fetch(url)
       .then((res) => {
@@ -284,7 +284,7 @@ export default function Inicio() {
       </div>
       
       <p style={{ fontSize: '0.72rem', opacity: 0.65, textAlign: 'center', marginTop: '8px', lineHeight: 1.4 }}>
-        Actualizado: {datos.actualizado} · Fuente: AVAMET (Vinaròs) · Open-Meteo · AEMET
+        Actualizado: {datos.actualizado} · Fuente: AVAMET (Alcossebre) · Open-Meteo · AEMET
       </p>
     </div>
   )
