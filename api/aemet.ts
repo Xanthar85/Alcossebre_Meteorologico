@@ -13,10 +13,10 @@ function normalizarTexto(texto: string): string {
     .trim();
 }
 
-function esZonaPeníscola(areaDesc: string): boolean {
+function esZonaAlcossebre(areaDesc: string): boolean {
   const norm = normalizarTexto(areaDesc);
   if (!norm) return false;
-  if (norm.includes('peniscola') || norm.includes('vinaros') || norm.includes('benicarlo')) return true;
+  if (norm.includes('alcossebre') || norm.includes('alcala de xivert') || norm.includes('alcala')) return true;
   if (norm.includes('litoral norte') || norm.includes('litoral nord') || norm.includes('interior de castellon') || norm.includes('interior de castello')) return true;
   if (norm.includes('castellon') || norm.includes('castello')) return true;
   return false;
@@ -72,7 +72,7 @@ function hayAvisosActivosPeníscola(payload: string, ahoraMs: number): boolean {
 
       let afectaZona = false;
       info.find('area > areaDesc').each((__, areaEl) => {
-        if (esZonaPeníscola($(areaEl).text())) {
+        if (esZonaAlcossebre($(areaEl).text())) {
           afectaZona = true;
         }
       });
