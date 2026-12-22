@@ -13,14 +13,14 @@ type DatosAvamet = {
 }
 
 const AVAMET_MOCK: DatosAvamet = {
-  temp: '16,7',
+  temp: '9,8',
   humedad: '81',
   viento: '5',
   direccion: 'NO',
   lluvia: '0,0',
   presion: '1.016',
-  tempMax: '20,1',
-  tempMin: '14,5',
+  tempMax: '13,2',
+  tempMin: '7,6',
   actualizado: 'Datos de ejemplo',
 }
 
