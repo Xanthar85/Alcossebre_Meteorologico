@@ -1,9 +1,7 @@
 {
-  "name": "PenisMet",
-  "short_name": "PenisMet",
-  "description": "App meteorológica local para Peníscola.",
+  "name": "AlcossebreMeteo",
+  "short_name": "AlcossebreMeteo",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
   "background_color": "#1a1a1a",
   "theme_color": "#1a1a1a",

@@ -8,15 +8,21 @@ const TABS = ['inicio', 'prevision', 'playas'] as const
 type Tab = (typeof TABS)[number]
 
 const FOTOS = [
-  '/assets/peniscola/1.jpg',
-  '/assets/peniscola/2.jpg',
-  '/assets/peniscola/3.jpg',
-  '/assets/peniscola/BARCO_PENISCOLA-02.jpg',
-  '/assets/peniscola/BARCO_PENISCOLA-04.jpg',
-  '/assets/peniscola/Casco_Historico_7H9A9526.jpg',
-  '/assets/peniscola/Peniscola_casco_antiguo_7H9A7540_20180222.jpg',
-  '/assets/peniscola/Peniscola_desde_playa_Norte_-_Noche7H9A7695_20180222.jpg',
-  '/assets/peniscola/Vista_desde_el_Castillo_7H9A9264.jpg'
+  '/assets/alcossebre/36883928_10216416909886400_7231506044810166272_n.jpg',
+  '/assets/alcossebre/36899967_10216416910166407_5256096825550569472_n.jpg',
+  '/assets/alcossebre/40390774_10216542898630080_6259079355406745600_n.jpg',
+  '/assets/alcossebre/49122716_10217590993947665_1150930525272145920_n.jpg',
+  '/assets/alcossebre/73291301_2474897625929357_7234490450080432128_n.jpg',
+  '/assets/alcossebre/938169599_29419235297735136_1953829469152160168_n.jpg',
+  '/assets/alcossebre/939708226_29419235347735131_78957167281030831_n.jpg',
+  '/assets/alcossebre/Alcala_de_Xivert_3.jpg',
+  '/assets/alcossebre/Playa_de_las_Fuentes001_0318.jpg',
+  '/assets/alcossebre/729099577_965556589816110_8369008777355072637_n.jpg',
+  '/assets/alcossebre/905750417_1648451467030733_6857974455657589592_n.jpg',
+  '/assets/alcossebre/911814194_29084741221184969_4391483961225965070_n.jpg',
+  '/assets/alcossebre/921127369_3225365767659842_7412205870721953251_n.jpg',
+  '/assets/alcossebre/926501788_10240949672213402_5466497482291452503_n.jpg',
+  '/assets/alcossebre/932397180_10163400154975588_4635033276276212981_n.jpg'
 ]
 
 export default function App() {
