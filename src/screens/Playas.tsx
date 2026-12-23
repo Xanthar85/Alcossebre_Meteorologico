@@ -28,7 +28,7 @@ const PLAYAS: Playa[] = [
   { id: 'manyetes', nombre: 'Playa Manyetes (Tropicana)', descripcion: 'Amplia playa semiurbana de arena y bolos junto a urbanizaciones tranquilas.', lat: 40.2220, lon: 0.2680 },
   { id: 'tres-playas', nombre: 'Tres Playas', descripcion: 'Conjunto de tres calas de arena fina separadas por formaciones rocosas.', lat: 40.2150, lon: 0.2650 },
   { id: 'cala-blanca', nombre: 'Cala Blanca', descripcion: 'Cala virgen de cantos rodados y aguas transparentes.', lat: 40.2520, lon: 0.2790 },
-  { id: 'cala-mundina', nombre: 'Cala Mundina', descripcion: 'Cala virgent junto al faro de Irta, en pleno corazón del Parque Natural de la Serra d\'Irta.', lat: 40.2620, lon: 0.2850 },
+  { id: 'cala-mundina', nombre: 'Cala Mundina', descripcion: 'Cala virgen junto al faro de Irta, en pleno corazón del Parque Natural de la Serra d\'Irta.', lat: 40.2620, lon: 0.2850 },
   { id: 'cala-ribamar', nombre: 'Cala Ribamar', descripcion: 'Cala natural rodeada de vegetación mediterránea y acantilados bajos.', lat: 40.2680, lon: 0.2880 },
   { id: 'cala-argilaga', nombre: 'Cala Argilaga', descripcion: 'Tranquila cala virgen de cantos rodados en entorno natural protegido.', lat: 40.2740, lon: 0.2920 },
 ]
